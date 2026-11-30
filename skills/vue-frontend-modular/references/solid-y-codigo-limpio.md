@@ -53,7 +53,7 @@ Los composables dependen de la **interfaz**, y la implementación concreta se el
 export interface ClienteRepository extends ClienteReader, ClienteWriter {}
 
 // modules/clientes/repositories/cliente.supabase.repository.ts
-export class SupabaseClienteRepository implements ClienteRepository { /* usa shared/infrastructure/supabase.client */ }
+export class SupabaseClienteRepository implements ClienteRepository { /* usa el cliente de src/lib/supabase.ts */ }
 
 // modules/clientes/repositories/index.ts  (único lugar que decide)
 export const clienteRepository: ClienteRepository = new SupabaseClienteRepository()

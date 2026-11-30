@@ -1,27 +1,29 @@
 # Supabase desde el frontend
 
-## Instalación y cliente único
+## Cliente único: `src/lib/supabase.ts`
 
-`pnpm add @supabase/supabase-js`. Un solo cliente, tipado, en `shared/infrastructure/supabase.client.ts`:
+El comando `proyecto-nuevo` ya instaló `@supabase/supabase-js` y creó `src/lib/supabase.ts`. **Es el único cliente del proyecto**: no crear otro `createClient`, ni `supabase.client.ts`, ni leer `VITE_SUPABASE_*` en otros archivos. Los repositorios lo importan:
 
 ```ts
-import { createClient } from '@supabase/supabase-js'
-import type { Database } from '@/shared/types/database.types'
-import { env } from './env'
-
-export const supabase = createClient<Database>(env.supabaseUrl, env.supabaseAnonKey)
+import { supabase } from '@/lib/supabase'
 ```
 
-- Solo `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. La `service_role` nunca entra al frontend: saltaría toda la seguridad.
+- El cliente ya apunta al esquema del proyecto (`VITE_SUPABASE_SCHEMA`), así que `supabase.from('clientes')` consulta `<esquema>.clientes`. El bucket es `VITE_SUPABASE_BUCKET`.
+- Variables en `.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_SCHEMA`, `VITE_SUPABASE_BUCKET`. Si la key contiene `PENDIENTE`, el proyecto aún no existe en el servidor.
+- La `service_role`/secret key nunca entra al frontend: saltaría toda la seguridad.
 - La seguridad real está en **Row Level Security (RLS)** en la base de datos, no en el frontend. Ocultar un botón no protege nada.
 
-## Tipos generados
+## Base de datos: no tienes acceso, coordina con la skill de Supabase
 
-```bash
-npx supabase gen types typescript --project-id <ID> > src/shared/types/database.types.ts
-```
+No hay túnel SSH ni `.env.db`: no se puede ejecutar SQL ni aplicar migraciones desde este PC.
 
-Regenerar tras cada cambio de esquema y añadir el comando como script (`pnpm types:db`). Los repositorios usan estos tipos y mapean a los tipos del dominio.
+- Cuando una pantalla necesite tablas, columnas, políticas o buckets nuevos, **usa la skill `supabase-grupodelnorte`** para escribir la migración; no crees tablas ni consultas por tu cuenta.
+- Flujo: Claude escribe la migración en el PC → la persona la sube a GitHub y avisa → el administrador la aplica desde el servidor. Hasta entonces la tabla no existe.
+- Escribe primero los tipos del dominio y el repositorio contra lo que dice la migración; avisa qué migración falta aplicar antes de probar con datos reales.
+
+## Tipos
+
+No hay CLI de Supabase ni `gen types` aquí. Define los tipos de cada tabla a mano en `modules/<modulo>/types/` siguiendo la migración escrita con la skill de Supabase, y mapea las filas a los tipos del dominio en el repositorio.
 
 ## Repositorio sobre Supabase
 
@@ -70,5 +72,6 @@ Preferir una vista SQL o función RPC (`supabase.rpc('nombre', args)`) antes que
 
 - [ ] Toda tabla expuesta tiene RLS activada y políticas (avisar si se ve una tabla sin ellas).
 - [ ] Ninguna clave secreta en el código ni en `.env.example`.
-- [ ] Todos los accesos a datos están en `repositories/`.
+- [ ] No hay otro cliente de Supabase fuera de `src/lib/supabase.ts`.
+- [ ] Todos los accesos a datos están en `repositories/` e importan `@/lib/supabase`.
 - [ ] Errores traducidos a mensajes entendibles.

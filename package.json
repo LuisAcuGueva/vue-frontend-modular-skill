@@ -1,9 +1,9 @@
 {
   "name": "vue-frontend-modular-skill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Skill de Claude Code: frontends Vue 3 + Vuetify modulares conectados a Supabase o Laravel",
   "bin": { "vue-frontend-modular-skill": "bin/install.js" },
-  "files": ["bin", "skills", "README.md"],
+  "files": ["bin", "skills", "README.md", "CHANGELOG.md"],
   "license": "MIT",
   "engines": { "node": ">=18" }
 }

@@ -26,9 +26,11 @@ src/
 ├── shared/                   # código usado por 2+ módulos
 │   ├── components/           # AppDataTable.vue, ConfirmDialog.vue, EmptyState.vue
 │   ├── composables/          # useNotify.ts, useConfirm.ts, usePagination.ts
-│   ├── infrastructure/       # supabase.client.ts | http.client.ts, env.ts
-│   ├── types/                # database.types.ts (generado), api.types.ts
+│   ├── infrastructure/       # http.client.ts (solo Laravel), env.ts
+│   ├── types/                # api.types.ts
 │   └── utils/                # formatDate.ts, formatMoney.ts
+├── lib/
+│   └── supabase.ts           # ÚNICO cliente de Supabase (lo crea proyecto-nuevo; no duplicar)
 └── core/                     # transversal de plataforma
     ├── auth/                 # login, sesión, guards (también es un módulo normal)
     └── errors/               # AppError, mapeo de errores a mensajes
@@ -43,12 +45,12 @@ Reglas de dependencia (evitan el "código espagueti"):
 
 ## Arrancar un proyecto nuevo
 
-1. `pnpm create vue@latest` con TypeScript, Router, Pinia, Vitest, ESLint y Prettier (o el gestor que prefiera la persona). Añadir Vuetify 3 (`vuetify`, `vite-plugin-vuetify`, `@mdi/font`).
+1. En proyectos de Grupo del Norte el proyecto ya lo creó `proyecto-nuevo` (Vue 3 + TypeScript + Router + Pinia + ESLint + Prettier, con `src/lib/supabase.ts`): **no** ejecutar `create vue`. Solo añadir lo que falte (Vuetify 3: `vuetify`, `vite-plugin-vuetify`, `@mdi/font`; Vitest). Fuera de ese flujo: `pnpm create vue@latest` con TypeScript, Router, Pinia, Vitest, ESLint y Prettier.
 2. Crear el árbol anterior (carpetas vacías con `.gitkeep` donde aún no hay archivos).
 3. Alias `@` → `src` en `vite.config.ts` y `tsconfig`; `strict: true`.
 4. Configurar `app/plugins/vuetify.ts` con el tema de la empresa (colores primarios en un solo lugar) y `app/router/index.ts` que concatena `routes` de cada módulo.
-5. `shared/infrastructure/env.ts`: lee y **valida** las variables `VITE_*` al arrancar (falla con mensaje claro si falta alguna). Crear `.env.example` y añadir `.env*` (menos el example) a `.gitignore`.
-6. Cliente de backend (`supabase.client.ts` o `http.client.ts`) según `supabase.md` / `laravel-api.md`.
+5. Variables `VITE_*`: en Supabase ya están en `.env.local` y las lee `src/lib/supabase.ts`; no duplicar su lectura. `env.ts` solo para variables propias (p. ej. Laravel). Mantener `.env.example` sin valores reales y `.env*` (menos el example) en `.gitignore`.
+6. Cliente de backend: Supabase usa el `src/lib/supabase.ts` existente (no crear otro); Laravel, `http.client.ts` según `laravel-api.md`. Ver `supabase.md`.
 7. Módulo `core/auth` mínimo (login + guard de rutas) si el proyecto tiene usuarios.
 8. `shared/composables/useNotify.ts` (snackbar global) y `core/errors` para mensajes de error amigables.
 9. Scripts en `package.json`: `dev`, `build`, `lint`, `type-check`, `test`.
